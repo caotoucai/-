@@ -1,0 +1,386 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="VisionDebug.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:VisionDebug.App.Controls" xmlns:models="clr-namespace:VisionDebug.Core.Models;assembly=VisionDebug.Core" Title="Vision Debug · 工业视觉调试" Width="1480" Height="940" MinWidth="1150" MinHeight="720" WindowStartupLocation="CenterScreen">
+  <Grid Background="#F1F5F9">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition />
+      <RowDefinition Height="32" />
+    </Grid.RowDefinitions>
+    <Border Background="#0F172A" Padding="18,12">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+          <TextBlock Text="VISION DEBUG" Foreground="White" FontSize="19" FontWeight="Bold" />
+          <TextBlock Text="工业视觉调试" Foreground="#94A3B8" Margin="16,5,0,0" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <TextBlock Text="配方" Foreground="#94A3B8" VerticalAlignment="Center" Margin="20,0,8,0" />
+          <TextBox Width="210" Text="{Binding Recipe.Name, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" />
+          <Button Content="新建" Command="{Binding NewRecipeCommand}" />
+          <Button Content="加载配方" Command="{Binding LoadRecipeCommand}" />
+          <Button Content="保存配方" Command="{Binding SaveRecipeCommand}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="10,5">
+      <WrapPanel>
+        <ComboBox Width="270" ItemsSource="{Binding Cameras}" SelectedItem="{Binding SelectedCamera}" IsEnabled="{Binding CanEdit}" ToolTip="选择相机；演示相机可在无硬件时调试" />
+        <Button Content="扫描" Command="{Binding ScanCommand}" />
+        <Button Content="连接" Command="{Binding ConnectCommand}" />
+        <Button Content="断开" Command="{Binding DisconnectCommand}" />
+        <Border Width="1" Background="#E2E8F0" Margin="10,4" />
+        <Button Content="单张拍照" Command="{Binding CaptureCommand}" />
+        <Button Content="开始采集" Command="{Binding StartCommand}" />
+        <Button Content="停止" Command="{Binding StopCommand}" />
+        <Button Content="软件触发" Command="{Binding TriggerCommand}" />
+        <CheckBox Content="采集时检测" IsChecked="{Binding AutoInspect}" Margin="10,0" ToolTip="开启后按左侧工具顺序执行检测；关闭后只预览" />
+        <Button Content="运行一次" Style="{StaticResource PrimaryButton}" Command="{Binding RunCommand}" />
+      </WrapPanel>
+    </Border>
+    <Grid Grid.Row="2" Margin="10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="210" />
+        <ColumnDefinition Width="8" />
+        <ColumnDefinition />
+        <ColumnDefinition Width="8" />
+        <ColumnDefinition Width="340" />
+      </Grid.ColumnDefinitions>
+      <Border Background="White" CornerRadius="7" Padding="12">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="视觉工具" Style="{StaticResource SectionLabel}" Margin="0,2,0,8" />
+            <TextBlock Text="勾选启用，按列表顺序执行。" Style="{StaticResource Hint}" />
+            <UniformGrid Columns="2">
+              <Button Content="＋ 模板匹配" Padding="4,6" Command="{Binding AddTemplateCommand}" />
+              <Button Content="＋ 找直线" Padding="4,6" Command="{Binding AddLineCommand}" />
+              <Button Content="＋ 灰度统计" Padding="4,6" Command="{Binding AddGrayCommand}" />
+              <Button Content="＋ 斑点检测" Padding="4,6" Command="{Binding AddBlobCommand}" />
+            </UniformGrid>
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom">
+            <UniformGrid Columns="4">
+              <Button Content="上移" Padding="4,6" Command="{Binding MoveUpCommand}" />
+              <Button Content="下移" Padding="4,6" Command="{Binding MoveDownCommand}" />
+              <Button Content="复制" Padding="4,6" Command="{Binding DuplicateToolCommand}" />
+              <Button Content="删除" Padding="4,6" Command="{Binding RemoveToolCommand}" />
+            </UniformGrid>
+            <TextBlock Text="配方文件" Style="{StaticResource SectionLabel}" />
+            <TextBlock Text="{Binding RecipePath}" Style="{StaticResource Hint}" />
+            <TextBlock Text="图像来源" Style="{StaticResource SectionLabel}" />
+            <UniformGrid Columns="2">
+              <Button Content="打开图像" Padding="4,6" Command="{Binding OpenImageCommand}" />
+              <Button Content="文件夹批测" Padding="4,6" Command="{Binding BatchCommand}" />
+              <Button Content="保存原图" Padding="4,6" Command="{Binding SaveImageCommand}" />
+              <Button Content="载入演示" Padding="4,6" Command="{Binding DemoCommand}" ToolTip="载入演示图与演示配方" />
+            </UniformGrid>
+          </StackPanel>
+          <ListBox ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" BorderThickness="0" Margin="0,12,0,12" HorizontalContentAlignment="Stretch">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="2,1">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="27" />
+                    <ColumnDefinition />
+                  </Grid.ColumnDefinitions>
+                  <CheckBox IsChecked="{Binding Enabled}" IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=Window}}" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding KindLabel}" Style="{StaticResource Hint}" Margin="0" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="2">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition />
+          <RowDefinition Height="6" />
+          <RowDefinition Height="232" />
+        </Grid.RowDefinitions>
+        <Border Background="White" CornerRadius="7,7,0,0" Padding="8,4">
+          <DockPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+              <Button Content="适应窗口" Click="Fit_Click" Padding="8,5" />
+              <TextBlock Text="滚轮缩放 · 拖动平移" VerticalAlignment="Center" Foreground="#64748B" Margin="8,0" />
+            </StackPanel>
+            <TextBlock Text="{Binding ImageInfo}" ToolTip="{Binding ImageSource}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="#475569" />
+          </DockPanel>
+        </Border>
+        <controls:ImageViewer x:Name="Viewer" Grid.Row="1" Image="{Binding Image}" Overlays="{Binding Overlays}" Tool="{Binding SelectedTool}" />
+        <GridSplitter Grid.Row="2" Height="6" HorizontalAlignment="Stretch" Background="#E2E8F0" ResizeDirection="Rows" />
+        <TabControl Grid.Row="3" Background="White" BorderBrush="#E2E8F0" SelectedIndex="{Binding OutputTab}">
+          <TabItem Header="检测结果">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top" Margin="8,2,5,3">
+                <Border DockPanel.Dock="Left" DataContext="{Binding InspectionStatus}" Style="{StaticResource VerdictBadge}">
+                  <TextBlock Text="{Binding}" FontWeight="SemiBold" />
+                </Border>
+                <Button DockPanel.Dock="Right" Content="导出证据包" Padding="8,4" Command="{Binding ExportEvidenceCommand}" />
+                <TextBlock Margin="8,0" VerticalAlignment="Center" Foreground="#334155" TextTrimming="CharacterEllipsis"
+                           Text="{Binding InspectionSummary}" ToolTip="{Binding InspectionSummary}" />
+              </DockPanel>
+              <DataGrid ItemsSource="{Binding Results}">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="工具" Binding="{Binding Tool}" Width="103" ElementStyle="{StaticResource ResultCell}" />
+                  <DataGridTextColumn Header="判定" Binding="{Binding Decision}" Width="50" />
+                  <DataGridTextColumn Header="结果" Binding="{Binding Result}" Width="*" MinWidth="118" ElementStyle="{StaticResource ResultCell}" />
+                  <DataGridTextColumn Header="X" Binding="{Binding X}" Width="55" />
+                  <DataGridTextColumn Header="Y" Binding="{Binding Y}" Width="55" />
+                  <DataGridTextColumn Header="ANGLE" Binding="{Binding Angle}" Width="58" />
+                  <DataGridTextColumn Header="相似度" Binding="{Binding Similarity}" Width="54" />
+                  <DataGridTextColumn Header="ms" Binding="{Binding Time}" Width="45" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+          </TabItem>
+          <TabItem Header="离线批测">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Top" Margin="5,2,5,4">
+                <WrapPanel>
+                  <Button Content="选择文件夹" Padding="8,4" Command="{Binding BatchCommand}" />
+                  <Button Content="取消批测" Padding="8,4" Command="{Binding CancelBatchCommand}" />
+                  <CheckBox Content="核验样本" Margin="4,0" IsChecked="{Binding VerifySamples}" IsEnabled="{Binding CanEdit}"
+                            ToolTip="下次批测按 OK 和 NG 两个子目录的已知标签核验，统计误剔和漏检。" />
+                  <ComboBox Width="86" Margin="5,3" Padding="5,2" ItemsSource="{Binding BatchFilters}" DisplayMemberPath="Label"
+                            SelectedItem="{Binding SelectedBatchFilter}" ToolTip="筛选结论" />
+                  <Button Content="复测选中图" Padding="8,4" Command="{Binding ReviewBatchCommand}" />
+                  <Button Content="导出 CSV" Padding="8,4" Command="{Binding ExportBatchCommand}" ToolTip="导出整个批次（包含筛选隐藏的记录）" />
+                </WrapPanel>
+                <TextBlock Margin="4,1" Foreground="#334155" TextTrimming="CharacterEllipsis" Text="{Binding BatchStatus}" ToolTip="{Binding BatchFolder}" />
+                <TextBlock Margin="4,1" Foreground="#1D4ED8" TextTrimming="CharacterEllipsis" Text="{Binding SampleCheckSummary}"
+                           Visibility="{Binding HasSampleCheck, Converter={StaticResource BoolVisibility}}" />
+              </StackPanel>
+              <DataGrid ItemsSource="{Binding BatchRows}" SelectedItem="{Binding SelectedBatchImage}" SelectionMode="Single"
+                        MouseDoubleClick="BatchRows_DoubleClick">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="图像" Binding="{Binding FileName}" Width="145" ElementStyle="{StaticResource ResultCell}" />
+                  <DataGridTextColumn Header="结论" Binding="{Binding Status}" Width="65" />
+                  <DataGridTextColumn Header="说明" Binding="{Binding DisplayDetail}" Width="*" MinWidth="130" ElementStyle="{StaticResource ResultCell}" />
+                  <DataGridTextColumn Header="算法 ms" Binding="{Binding ElapsedMilliseconds, StringFormat=F2}" Width="75" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+          </TabItem>
+          <TabItem Header="运行日志">
+            <ListBox ItemsSource="{Binding Logs}" BorderThickness="0" FontFamily="Microsoft YaHei UI" FontSize="12" />
+          </TabItem>
+        </TabControl>
+      </Grid>
+      <TabControl x:Name="SettingsTabs" Grid.Column="4" Background="White" BorderBrush="#E2E8F0">
+        <TabItem Header="视觉参数">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="14" IsEnabled="{Binding CanEdit}">
+              <TextBlock Text="选择左侧工具，设置 ROI 与参数。" Style="{StaticResource Hint}" />
+              <StackPanel Visibility="{Binding HasTool, Converter={StaticResource BoolVisibility}}">
+                <TextBlock Text="工具名称" Style="{StaticResource SectionLabel}" />
+                <TextBox Text="{Binding SelectedTool.Name, UpdateSourceTrigger=PropertyChanged}" />
+                <StackPanel Visibility="{Binding IsTemplateTool, Converter={StaticResource BoolVisibility}}">
+                  <TextBlock Text="基准模板 · 0°" Style="{StaticResource SectionLabel}" />
+                  <TextBlock Text="{Binding SelectedTool.TemplateStatus}" Style="{StaticResource Hint}" />
+                  <controls:RoiEditor DataContext="{Binding SelectedTool.TemplateRoi}" />
+                  <WrapPanel>
+                    <Button Content="绘制模板 ROI" Tag="模板" Click="DrawRoi_Click" />
+                    <Button Content="建立模板" Command="{Binding BuildTemplateCommand}" />
+                  </WrapPanel>
+                  <Button Content="导入模板图像" Command="{Binding ImportTemplateCommand}" />
+                  <TextBlock Text="输出定位点" Style="{StaticResource SectionLabel}" />
+                  <TextBlock Text="建立或导入模板后，点击下方模板预览选择定位点。红色十字为输出点。" Style="{StaticResource Hint}" />
+                  <controls:TemplatePointEditor Tool="{Binding SelectedTool}" Height="155" Margin="0,6" />
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <TextBlock Text="中心偏移 X / px" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding SelectedTool.OutputOffsetX, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Text="中心偏移 Y / px" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SelectedTool.OutputOffsetY, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                  </Grid>
+                  <Button Content="恢复模板中心" Click="ResetOutputPoint_Click" />
+                  <TextBlock Text="偏移为 0 时输出模板中心；X 向右、Y 向下。检测表的 X/Y 为所选点随产品旋转后的坐标，ANGLE 为匹配角度。" Style="{StaticResource Hint}" />
+                  <TextBlock Text="旋转搜索范围（可修改）" Style="{StaticResource SectionLabel}" />
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition />
+                      <ColumnDefinition Width="25" />
+                      <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding SelectedTool.TemplateSettings.MinAngle, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Column="1" Text="～" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    <TextBox Grid.Column="2" Text="{Binding SelectedTool.TemplateSettings.MaxAngle, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                  </Grid>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition />
+                      <ColumnDefinition Width="110" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="粗角度步长 °" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding SelectedTool.TemplateSettings.CoarseAngleStep, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Text="精角度步长 °" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SelectedTool.TemplateSettings.FineAngleStep, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="2" Text="粗搜索缩放比例" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SelectedTool.TemplateSettings.CoarseScale, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                  </Grid>
+                  <TextBlock Text="搜索区域" Style="{StaticResource SectionLabel}" />
+                  <CheckBox Content="限定搜索 ROI（关闭则整图）" IsChecked="{Binding SelectedTool.UseSearchRoi}" />
+                  <controls:RoiEditor DataContext="{Binding SelectedTool.Roi}" />
+                  <Button Content="绘制搜索 ROI" Tag="搜索" Click="DrawRoi_Click" />
+                  <TextBlock Text="匹配参数" Style="{StaticResource SectionLabel}" />
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition />
+                      <ColumnDefinition Width="110" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="最低相似度 0～1" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding SelectedTool.MinSimilarity, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Text="最大目标数" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SelectedTool.MaxMatches, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="2" Text="最大候选数" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SelectedTool.MaxCandidates, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="3" Text="粗搜索阈值" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding SelectedTool.CoarseThreshold, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="4" Text="去重距离 px（0=自动）" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding SelectedTool.MinCenterDistance, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                  </Grid>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsLineTool, Converter={StaticResource BoolVisibility}}">
+                  <CheckBox Content="找两条直线并求交点" IsChecked="{Binding SelectedTool.TwoLines}" />
+                  <TextBlock Text="第一条线 ROI" Style="{StaticResource SectionLabel}" />
+                  <controls:RoiEditor DataContext="{Binding SelectedTool.Roi}" />
+                  <Button Content="绘制第一条线 ROI" Tag="第一条线" Click="DrawRoi_Click" />
+                  <controls:LineOptionsEditor DataContext="{Binding SelectedTool.FirstLine}" />
+                  <StackPanel Visibility="{Binding SelectedTool.TwoLines, Converter={StaticResource BoolVisibility}}">
+                    <TextBlock Text="第二条线 ROI" Style="{StaticResource SectionLabel}" />
+                    <controls:RoiEditor DataContext="{Binding SelectedTool.SecondRoi}" />
+                    <Button Content="绘制第二条线 ROI" Tag="第二条线" Click="DrawRoi_Click" />
+                    <controls:LineOptionsEditor DataContext="{Binding SelectedTool.SecondLine}" />
+                  </StackPanel>
+                  <TextBlock Text="交点为两条直线延长线的交点，允许位于 ROI 外。直线角度以图像 X 轴为基准，Y 向下。" Style="{StaticResource Hint}" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsRegionTool, Converter={StaticResource BoolVisibility}}">
+                  <TextBlock Text="检测区域" Style="{StaticResource SectionLabel}" />
+                  <controls:RoiEditor DataContext="{Binding SelectedTool.Roi}" />
+                  <Button Content="绘制检测 ROI" Tag="检测" Click="DrawRoi_Click" />
+                  <TextBlock Visibility="{Binding IsGrayTool, Converter={StaticResource BoolVisibility}}" Style="{StaticResource Hint}"
+                             Text="统计区域内的 8 位灰度均值、标准差和最小/最大值。彩色图像先转为灰度。需要按亮度判定时，请在“判定规则”设置均值范围。" />
+                  <StackPanel Visibility="{Binding IsBlobTool, Converter={StaticResource BoolVisibility}}">
+                    <TextBlock Text="斑点筛选" Style="{StaticResource SectionLabel}" />
+                    <ComboBox SelectedValue="{Binding SelectedTool.Blob.Polarity}" SelectedValuePath="Tag">
+                      <ComboBoxItem Content="亮斑 · 灰度高于阈值" Tag="{x:Static models:BlobPolarity.Bright}" />
+                      <ComboBoxItem Content="暗斑 · 灰度不高于阈值" Tag="{x:Static models:BlobPolarity.Dark}" />
+                    </ComboBox>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                      <TextBlock Text="灰度阈值（0–255）" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Text="{Binding SelectedTool.Blob.Threshold, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                      <TextBlock Grid.Row="1" Text="最小面积（px²）" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SelectedTool.Blob.MinArea, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                      <TextBlock Grid.Row="2" Text="最大面积（0＝不限）" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SelectedTool.Blob.MaxArea, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Text="面积用前景像素数计算。表格显示面积最大的 100 个，数量判定仍使用全部筛选结果。" Style="{StaticResource Hint}" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="判定规则">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="14" IsEnabled="{Binding CanEdit}">
+              <TextBlock Text="为左侧选中的工具设置合格条件。所有参与判定的工具通过时，整图才会显示 OK。" Style="{StaticResource Hint}" />
+              <StackPanel Visibility="{Binding HasTool, Converter={StaticResource BoolVisibility}}">
+                <TextBlock Text="{Binding SelectedTool.Name}" Style="{StaticResource SectionLabel}" TextWrapping="Wrap" />
+                <CheckBox Content="参与 OK/NG 判定" IsChecked="{Binding SelectedTool.Decision.Enabled}" />
+                <TextBlock Text="{Binding SelectedTool.DecisionMetric}" Foreground="#334155" FontWeight="SemiBold" />
+                <StackPanel IsEnabled="{Binding SelectedTool.Decision.Enabled}" Visibility="{Binding SelectedTool.UsesDecisionRange, Converter={StaticResource BoolVisibility}}">
+                  <Grid Margin="0,7,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="合格下限" />
+                      <TextBox x:Name="DecisionMinimum" Text="{Binding SelectedTool.Decision.Minimum, TargetNullValue='', UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                      <TextBlock Text="合格上限" />
+                      <TextBox x:Name="DecisionMaximum" Text="{Binding SelectedTool.Decision.Maximum, TargetNullValue='', UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Text="上下限均包含边界。留空表示该侧不限制，至少填一项。" Style="{StaticResource Hint}" />
+                </StackPanel>
+                <TextBlock Text="工具报错时会显示异常；没有启用任何规则时会显示未判定。修改后请重新运行检测。" Style="{StaticResource Hint}" Margin="0,12,0,0" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="相机调试">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="14">
+              <TextBlock Text="相机状态" Style="{StaticResource SectionLabel}" />
+              <TextBlock Text="{Binding ConnectionStatus}" TextWrapping="Wrap" Foreground="#2563EB" />
+              <TextBlock Text="采集模式" Style="{StaticResource SectionLabel}" />
+              <ComboBox SelectedValue="{Binding Mode}" SelectedValuePath="Tag" IsEnabled="{Binding CanEdit}">
+                <ComboBoxItem Content="连续采集" Tag="{x:Static models:AcquisitionMode.Continuous}" />
+                <ComboBoxItem Content="软件触发" Tag="{x:Static models:AcquisitionMode.SoftwareTrigger}" />
+                <ComboBoxItem Content="外部触发 · Line0" Tag="{x:Static models:AcquisitionMode.ExternalLine0}" />
+              </ComboBox>
+              <TextBlock Text="切换模式后在下次采集生效；软件触发需先开始采集，再点击顶部软件触发。" Style="{StaticResource Hint}" />
+              <TextBlock Text="相机参数" Style="{StaticResource SectionLabel}" />
+              <ItemsControl ItemsSource="{Binding Parameters}" IsEnabled="{Binding CanEditCamera}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="0,8">
+                      <StackPanel>
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="116" />
+                          </Grid.ColumnDefinitions>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Label}" />
+                            <TextBlock Text="{Binding Node}" Style="{StaticResource Hint}" />
+                          </StackPanel>
+                          <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" IsReadOnly="{Binding IsReadOnly}" Visibility="{Binding IsNumeric, Converter={StaticResource BoolVisibility}}" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding Value}" IsEnabled="{Binding CanWrite}" Visibility="{Binding HasChoices, Converter={StaticResource BoolVisibility}}" />
+                        </Grid>
+                        <TextBlock Text="{Binding Range}" Style="{StaticResource Hint}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <WrapPanel>
+                <Button Content="读取参数" Command="{Binding ReadParametersCommand}" />
+                <Button Content="应用修改" Command="{Binding ApplyParametersCommand}" />
+              </WrapPanel>
+              <Button Content="应用配方到相机" Command="{Binding ApplyRecipeCameraCommand}" />
+              <TextBlock Text="采集期间参数只读。写入失败会显示 SDK 错误并重新读回实际值。曝光/增益采用手动设置。" Style="{StaticResource Hint}" />
+              <TextBlock Text="驱动状态" Style="{StaticResource SectionLabel}" />
+              <TextBlock Text="{Binding DriverStatus}" Style="{StaticResource Hint}" />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+    </Grid>
+    <Border Grid.Row="3" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="12,5">
+      <DockPanel>
+        <TextBlock x:Name="PointerText" DockPanel.Dock="Right" Foreground="#64748B" Margin="12,0,0,0" />
+        <ProgressBar IsIndeterminate="True" Width="60" Height="4" Margin="8,0" DockPanel.Dock="Right" Visibility="{Binding IsBusy, Converter={StaticResource BoolVisibility}}" />
+        <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" Foreground="#334155" />
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><PlatformTarget>x64</PlatformTarget>
+    <HikvisionSdkPath Condition="'$(HikvisionSdkPath)' == ''">C:/Program Files (x86)/MVS/Development/DotNet/win64/MvCameraControl.Net.dll</HikvisionSdkPath>
+    <DefineConstants Condition="Exists('$(HikvisionSdkPath)')">$(DefineConstants);HIKVISION_SDK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../VisionDebug.Core/VisionDebug.Core.csproj" /></ItemGroup>
+  <ItemGroup Condition="Exists('$(HikvisionSdkPath)')"><Reference Include="MvCameraControl.Net"><HintPath>$(HikvisionSdkPath)</HintPath><Private>true</Private></Reference></ItemGroup>
+</Project>

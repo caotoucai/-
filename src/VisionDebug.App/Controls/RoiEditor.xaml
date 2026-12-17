@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="VisionDebug.App.Controls.RoiEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UniformGrid Columns="4">
+    <StackPanel Margin="0,0,4,0">
+      <TextBlock Text="X" Foreground="#64748B" />
+      <TextBox Text="{Binding X, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+    </StackPanel>
+    <StackPanel Margin="0,0,4,0">
+      <TextBlock Text="Y" Foreground="#64748B" />
+      <TextBox Text="{Binding Y, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+    </StackPanel>
+    <StackPanel Margin="0,0,4,0">
+      <TextBlock Text="宽 W" Foreground="#64748B" />
+      <TextBox Text="{Binding Width, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+    </StackPanel>
+    <StackPanel>
+      <TextBlock Text="高 H" Foreground="#64748B" />
+      <TextBox Text="{Binding Height, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+    </StackPanel>
+  </UniformGrid>
+</UserControl>
